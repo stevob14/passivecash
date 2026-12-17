@@ -181,9 +181,8 @@
         s.parentNode.removeChild(s);
     }
 
-    async function executePageScripts(doc, mainInlineScripts) {
-        // 1. Collect external scripts from the fetched body (e.g. Chart.js, calculator.js, tv-market-overview.js)
-        const externalScripts = Array.from(doc.body.querySelectorAll('script[src]'));
+    async function executePageScripts(doc, externalScripts, mainInlineScripts) {
+        // 1. Load external scripts from the fetched body (e.g. Chart.js, calculator.js, tv-market-overview.js)
         for (let i = 0; i < externalScripts.length; i++) {
             await loadExternalScript(externalScripts[i]);
         }
@@ -254,6 +253,9 @@
                 throw new Error('Missing <main> element');
             }
 
+            // Capture all external scripts in <body> before mutating newMain
+            const externalScripts = Array.from(doc.body.querySelectorAll('script[src]'));
+
             // Capture inline scripts inside <main> before DOM swap, strip raw <script> nodes so we run them cleanly
             const mainInlineScripts = Array.from(newMain.querySelectorAll('script:not([src])'));
             mainInlineScripts.forEach(function (s) {
@@ -288,7 +290,7 @@
 
             if (signal.aborted) return;
 
-            await executePageScripts(doc, mainInlineScripts);
+            await executePageScripts(doc, externalScripts, mainInlineScripts);
 
             if (typeof window.gtag === 'function') {
                 window.gtag('event', 'page_view', {
