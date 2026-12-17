@@ -182,14 +182,14 @@
     }
 
     async function executePageScripts(doc, externalScripts, mainInlineScripts) {
-        // 1. Load external scripts from the fetched body (e.g. Chart.js, calculator.js, tv-market-overview.js)
-        for (let i = 0; i < externalScripts.length; i++) {
-            await loadExternalScript(externalScripts[i]);
-        }
-
-        // 2. Execute inline scripts that were inside <main> (e.g. TradingView skeleton dismissal)
+        // 1. Execute inline scripts inside <main> immediately (e.g. TradingView skeleton loader)
         for (let i = 0; i < mainInlineScripts.length; i++) {
             runInlineScript(mainInlineScripts[i]);
+        }
+
+        // 2. Load external scripts from the fetched body (e.g. Chart.js, calculator.js, tv-market-overview.js)
+        for (let i = 0; i < externalScripts.length; i++) {
+            await loadExternalScript(externalScripts[i]);
         }
 
         // 3. Execute inline scripts in <body> outside <main> (e.g. calculator switcher, index directory, RSS feed)
