@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <style>html, body { background-color: #000000; color-scheme: dark; }</style>
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Passive Cash Strategies & Passive Income Guide | PassiveCash.xyz</title>
     <meta name="description" content="Discover proven passive income and passive cash strategies: dividend growth stocks, high-yield savings accounts, covered call ETFs, REITs, and CDs. Put your money to work 24/7.">
@@ -435,88 +437,74 @@
         </div>
     </footer>
 
-    <!-- Include jQuery -->
-    <script src="js/jquery-3.6.0.min.js"></script>
-
-    <!-- Directory/Content Section Script -->
+    <!-- Directory/Content Section Script (Pure Vanilla JS) -->
     <script>
-        $(document).ready(function() {
-            const directoryLinks = $('#directory a');
-            const contentSections = $('.content-section');
-            const sectionNavButtons = $('.section-nav button'); // Get section nav buttons
+        (function() {
+            const directoryLinks = document.querySelectorAll('#directory a');
+            const contentSections = document.querySelectorAll('.content-section');
+            const sectionNavButtons = document.querySelectorAll('.section-nav button');
 
             function showSection(targetId) {
-                // Remove # if present
                 const cleanTargetId = targetId.startsWith('#') ? targetId.substring(1) : targetId;
+                const targetSection = document.getElementById(cleanTargetId);
+                let targetLink = null;
+                directoryLinks.forEach(function(link) {
+                    if (link.getAttribute('data-target') === cleanTargetId) {
+                        targetLink = link;
+                    }
+                });
 
-                // Find the target section and link
-                const targetSection = $('#' + cleanTargetId);
-                const targetLink = directoryLinks.filter(`[data-target="${cleanTargetId}"]`);
-
-                // If valid target found, show it
-                if (targetSection.length && targetLink.length) {
-                    contentSections.removeClass('active'); // Hide all
-                    directoryLinks.removeClass('active-link'); // Deactivate all links
-                    targetSection.addClass('active'); // Show target
-                    targetLink.addClass('active-link'); // Highlight link
+                if (targetSection && targetLink) {
+                    contentSections.forEach(function(sec) { sec.classList.remove('active'); });
+                    directoryLinks.forEach(function(link) { link.classList.remove('active-link'); });
+                    targetSection.classList.add('active');
+                    targetLink.classList.add('active-link');
                 } else {
-                    // If no valid hash, hide all sections and deactivate links
-                    contentSections.removeClass('active');
-                    directoryLinks.removeClass('active-link');
+                    contentSections.forEach(function(sec) { sec.classList.remove('active'); });
+                    directoryLinks.forEach(function(link) { link.classList.remove('active-link'); });
                 }
             }
 
-            // --- Handle Hash on Page Load ---
             const initialHash = window.location.hash;
             if (initialHash) {
                 showSection(initialHash);
-                // Explicitly scroll the target section into view after showing it
-                // This ensures correct positioning even on refresh
-                const targetSectionElement = document.querySelector(initialHash); // Use native JS selector
+                const targetSectionElement = document.querySelector(initialHash);
                 if (targetSectionElement) {
-                    // Use setTimeout to ensure the element is fully rendered after showSection
-                    setTimeout(() => {
-                         targetSectionElement.scrollIntoView({ behavior: 'smooth' });
-                    }, 0); // Delay of 0ms often works to push execution after rendering
+                    setTimeout(function() {
+                        targetSectionElement.scrollIntoView({ behavior: 'smooth' });
+                    }, 0);
                 }
             } else {
-                 // By default, show nothing
-                 contentSections.removeClass('active');
-                 directoryLinks.removeClass('active-link');
+                contentSections.forEach(function(sec) { sec.classList.remove('active'); });
+                directoryLinks.forEach(function(link) { link.classList.remove('active-link'); });
             }
 
-            // --- Handle Directory Link Clicks ---
-            directoryLinks.on('click', function(e) {
-                // Allow default anchor jump (no preventDefault)
-                const targetId = $(this).data('target');
-                showSection(targetId); // Show the correct section
-
-                // Optional: Update history state cleanly without adding extra entries
-                // The default anchor behavior will change the hash anyway.
-                // Using replaceState ensures we don't pollute the history stack on clicks.
-                if (history.replaceState) {
-                    history.replaceState(null, null, '#' + targetId);
-                }
-                // No manual scrolling needed - browser handles it via CSS scroll-margin-top
+            directoryLinks.forEach(function(link) {
+                link.addEventListener('click', function() {
+                    const targetId = this.getAttribute('data-target');
+                    showSection(targetId);
+                    if (window.history.replaceState) {
+                        window.history.replaceState(null, null, '#' + targetId);
+                    }
+                });
             });
 
-            // --- Handle Section Nav Button Clicks ---
-            sectionNavButtons.on('click', function() {
-                const targetId = $(this).data('target');
-                showSection(targetId); // Show the correct section
-
-                // Trigger native scroll by setting hash
-                // Browser will handle smooth scroll and respect CSS scroll-margin-top
-                window.location.hash = targetId;
+            sectionNavButtons.forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    const targetId = this.getAttribute('data-target');
+                    showSection(targetId);
+                    window.location.hash = targetId;
+                });
             });
-        });
+        })();
     </script>
 
     <!-- Hamburger Menu Script is now in js/main.js -->
 
     <!-- Advertisement Script -->
-    <script src="js/advertisement.js"></script>
-    <script src="js/main.js"></script> <!-- Include consolidated main script -->
+    <script defer src="js/advertisement.js"></script>
+    <script defer src="js/main.js"></script>
+    <script defer src="js/nav.js"></script>
 
 </body>
 </html>

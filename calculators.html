@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8"> 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <style>html, body { background-color: #000000; color-scheme: dark; }</style>
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Free Financial Calculators: Compound Interest, Inflation &amp; Rebalancer | PassiveCash.xyz</title>
     <meta name="description" content="Free interactive calculators for passive income and passive cash planning: compound interest visualizer, portfolio rebalancer, CPI inflation adjuster, and mortgage payment estimator.">
@@ -504,12 +506,18 @@
                 });
             });
 
+            const ac = typeof AbortController === 'function' ? new AbortController() : null;
+            const sigOpt = ac ? { signal: ac.signal } : false;
+            if (ac && typeof window.__pcRegisterCleanup === 'function') {
+                window.__pcRegisterCleanup(function() { ac.abort(); });
+            }
+
             // Close dropdown if clicking outside
             document.addEventListener('click', function(e) {
                 if (calculatorMenu && !calculatorMenu.contains(e.target) && calculatorMenuTrigger && !calculatorMenuTrigger.contains(e.target)) {
                     calculatorMenu.classList.remove('active');
                 }
-            });
+            }, sigOpt);
 
             // Handle footer & in-page navigation links to calculators to ensure section activates and scrolls to top
             document.querySelectorAll('.site-footer a[href*="calculators.html"], .site-footer a[href^="#"], #nav-links a[href="calculators.html"]').forEach(function(link) {
@@ -526,7 +534,7 @@
                         e.preventDefault();
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                     }
-                });
+                }, sigOpt);
             });
 
             // Handle Hash on Page Load and Back/Forward
@@ -548,7 +556,7 @@
             window.addEventListener('hashchange', function() {
                 handleCalcHashChange();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
-            });
+            }, sigOpt);
 
             // Initial check on load
             handleCalcHashChange();
@@ -571,6 +579,7 @@
     <!-- Advertisement Script -->
     <script defer src="js/advertisement.js"></script>
     <script defer src="js/main.js"></script>
+    <script defer src="js/nav.js"></script>
 
 </body>
 </html>
