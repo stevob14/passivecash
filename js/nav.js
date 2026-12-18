@@ -348,16 +348,17 @@
 
         if (targetUrl.origin !== window.location.origin) return;
 
-        // Same-page hash navigation: let browser or page script handle it
-        if (
+        const isSamePage =
             normalizePath(targetUrl.pathname) === normalizePath(window.location.pathname) &&
-            targetUrl.search === window.location.search
-        ) {
+            targetUrl.search === window.location.search;
+
+        // Same-page hash navigation: let browser or page script handle it
+        if (isSamePage && targetUrl.hash) {
             return;
         }
 
         e.preventDefault();
-        navigateTo(targetUrl.href, { pushState: true });
+        navigateTo(targetUrl.href, { pushState: targetUrl.href !== window.location.href });
     });
 
     // Support browser Back/Forward buttons

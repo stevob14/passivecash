@@ -1,6 +1,7 @@
 /* PassiveCash.xyz Common Styles - Modern Dark Theme */
 html {
     scroll-behavior: smooth; /* Enable smooth scrolling */
+    scrollbar-gutter: stable; /* Prevent horizontal layout shift between short and tall pages */
 }
 body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
